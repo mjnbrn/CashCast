@@ -11,6 +11,8 @@ The goal is simple:
 ---
 ![CashCast Budget Summary with synthetic data](images/budget-summary.png)
 
+*CashCast Budget Summary using synthetic data.*
+
 ## Features
 
 - Day-by-day cash-flow forecasting
@@ -207,6 +209,8 @@ Generated forecast worksheets are named for their calendar year, such as:
 Each generated forecast is headed **CASHCAST — YYYY FORECAST**.
 
 ![CashCast annual forecast with synthetic data](images/forecast.png)
+
+*Generated CashCast annual forecast using synthetic data.*
 
 Each forecast provides a daily view of projected cash flow.
 

@@ -1,6 +1,10 @@
 Attribute VB_Name = "Module1"
 Option Explicit
 
+Private Const PRODUCT_NAME As String = "TheoryCashing"
+
+' Product branding may change. Worksheet names, table names, and public macro
+' entry points are compatibility-sensitive and should remain stable.
 Private Const INCOME_TABLE As String = "IncomeSources"
 Private Const OBLIGATION_TABLE As String = "FixedObligations"
 Private Const FOUR_TIMES_MONTHLY As String = "Four Times Monthly"
@@ -54,13 +58,19 @@ Public Sub ReinstallAllButtons()
 
     Application.ScreenUpdating = False
 
+    RefreshProductReleaseText _
+        ThisWorkbook.Worksheets("Income Setup"), _
+        ThisWorkbook.Worksheets("Obligations")
+
+    RepairAllForecastHeaderLayouts ThisWorkbook
+
     InstallAddObligationButton
     InstallAddIncomeButton
     InstallCreateBudgetButton
 
     Application.ScreenUpdating = oldScreenUpdating
 
-    MsgBox "All workbook buttons were reinstalled successfully.", _
+    MsgBox "Workbook buttons and forecast headers were repaired successfully.", _
            vbInformation
 
     Exit Sub
@@ -69,7 +79,7 @@ CleanFail:
     errorMessage = Err.description
     Application.ScreenUpdating = oldScreenUpdating
 
-    MsgBox "The buttons could not be repaired: " & _
+    MsgBox "The workbook repairs could not be completed: " & _
            errorMessage, vbCritical
 
 End Sub
@@ -289,9 +299,11 @@ Public Sub CreateAnnualBudget( _
         useManualBalance:=useManualBalance, _
         customCheckpoint:=customCheckpoint
 
+    RepairAllForecastHeaderLayouts wb
+
     RestoreApplicationState _
         oldCalculation, oldAutoFill, oldEnableEvents, _
-        oldScreenUpdating, oldDisplayAlerts, True
+        oldScreenUpdating, oldDisplayAlerts
 
     stateCaptured = False
 
@@ -333,7 +345,7 @@ CleanFail:
     If stateCaptured Then
         RestoreApplicationState _
             oldCalculation, oldAutoFill, oldEnableEvents, _
-            oldScreenUpdating, oldDisplayAlerts, False
+            oldScreenUpdating, oldDisplayAlerts
     End If
 
     MsgBox "The budget could not be created:" & _
@@ -824,12 +836,27 @@ Private Sub BuildBudgetSheet( _
     Dim headerIndex As Long
     Dim tbl As ListObject
 
+    Dim obligationData As Variant
+    Dim obligationCount As Long
+    Dim obligationColumns As Variant
+
+    Dim incomeData As Variant
+    Dim incomeCount As Long
+    Dim incomeColumns As Variant
+
     firstRow = 8
 
     lastRow = firstRow + _
         DateDiff( _
             "d", scheduleStart, _
             DateSerial(budgetYear, 12, 31))
+
+    CacheForecastSourceData _
+        fixedObligations, incomeSources, _
+        obligationData, obligationCount, _
+        obligationColumns, _
+        incomeData, incomeCount, _
+        incomeColumns
 
     ws.Cells.Clear
     ws.Cells.Font.Strikethrough = False
@@ -839,7 +866,7 @@ Private Sub BuildBudgetSheet( _
 
     ws.Range("C1:J1").Merge
     ws.Range("C1").Value = _
-        "CASHCAST — " & budgetYear & " FORECAST"
+        UCase$(PRODUCT_NAME) & " " & ChrW(&H2014) & " " & budgetYear & " FORECAST"
 
     ws.Range("C2:J2").Merge
     ws.Range("C2").Value = _
@@ -941,38 +968,35 @@ Private Sub BuildBudgetSheet( _
         incomeDescription = vbNullString
         incomeFormula = vbNullString
 
-        For obligationRow = 1 To _
-            fixedObligations.ListRows.Count
+        For obligationRow = 1 To obligationCount
 
-            obligationName = Trim$(CStr(TableValue( _
-                fixedObligations, _
-                "Obligation", obligationRow)))
+            obligationName = Trim$(CStr( _
+                obligationData( _
+                    obligationRow, obligationColumns(0))))
 
             If Len(obligationName) > 0 Then
 
-                frequency = Trim$(CStr(TableValue( _
-                    fixedObligations, _
-                    "Frequency", obligationRow)))
+                frequency = Trim$(CStr( _
+                    obligationData( _
+                        obligationRow, obligationColumns(1))))
 
-                typicalDay = Trim$(CStr(TableValue( _
-                    fixedObligations, _
-                    "Typical Day", obligationRow)))
+                typicalDay = Trim$(CStr( _
+                    obligationData( _
+                        obligationRow, obligationColumns(2))))
 
-                startMonth = Trim$(CStr(TableValue( _
-                    fixedObligations, _
-                    "Start Month", obligationRow)))
+                startMonth = Trim$(CStr( _
+                    obligationData( _
+                        obligationRow, obligationColumns(3))))
 
-                lastDayValue = TableValue( _
-                    fixedObligations, _
-                    "Biweekly Anchor Date", obligationRow)
+                lastDayValue = obligationData( _
+                    obligationRow, obligationColumns(4))
 
                 If IsObligationDate( _
                     currentDate, frequency, typicalDay, _
                     lastDayValue, startMonth) Then
 
-                    amount = CDbl(TableValue( _
-                        fixedObligations, _
-                        "Amount", obligationRow))
+                    amount = CDbl(obligationData( _
+                        obligationRow, obligationColumns(5)))
 
                     AppendText _
                         description, obligationName, " / "
@@ -987,7 +1011,8 @@ Private Sub BuildBudgetSheet( _
         Next obligationRow
 
         BuildIncomeForDate _
-            currentDate, incomeSources, _
+            currentDate, incomeData, incomeCount, _
+            incomeColumns, _
             incomeDescription, incomeFormula
 
         ws.Cells(currentRow, "A").Formula = _
@@ -1069,9 +1094,55 @@ Private Sub BuildBudgetSheet( _
 End Sub
 
 
+Private Sub CacheForecastSourceData( _
+    ByVal fixedObligations As ListObject, _
+    ByVal incomeSources As ListObject, _
+    ByRef obligationData As Variant, _
+    ByRef obligationCount As Long, _
+    ByRef obligationColumns As Variant, _
+    ByRef incomeData As Variant, _
+    ByRef incomeCount As Long, _
+    ByRef incomeColumns As Variant)
+
+    obligationColumns = Array( _
+        fixedObligations.ListColumns("Obligation").Index, _
+        fixedObligations.ListColumns("Frequency").Index, _
+        fixedObligations.ListColumns("Typical Day").Index, _
+        fixedObligations.ListColumns("Start Month").Index, _
+        fixedObligations.ListColumns( _
+            "Biweekly Anchor Date").Index, _
+        fixedObligations.ListColumns("Amount").Index)
+
+    If Not fixedObligations.DataBodyRange Is Nothing Then
+        obligationData = fixedObligations.DataBodyRange.Value2
+        obligationCount = fixedObligations.ListRows.Count
+    End If
+
+    incomeColumns = Array( _
+        incomeSources.ListColumns("Person").Index, _
+        incomeSources.ListColumns("Employer").Index, _
+        incomeSources.ListColumns("Display Label").Index, _
+        incomeSources.ListColumns("Frequency").Index, _
+        incomeSources.ListColumns("Timing Method").Index, _
+        incomeSources.ListColumns("Timing 1").Index, _
+        incomeSources.ListColumns("Timing 2").Index, _
+        incomeSources.ListColumns( _
+            "Biweekly Anchor Date").Index, _
+        incomeSources.ListColumns("Pay Amount").Index)
+
+    If Not incomeSources.DataBodyRange Is Nothing Then
+        incomeData = incomeSources.DataBodyRange.Value2
+        incomeCount = incomeSources.ListRows.Count
+    End If
+
+End Sub
+
+
 Private Sub BuildIncomeForDate( _
     ByVal targetDate As Date, _
-    ByVal incomeSources As ListObject, _
+    ByRef incomeData As Variant, _
+    ByVal incomeCount As Long, _
+    ByRef incomeColumns As Variant, _
     ByRef description As String, _
     ByRef incomeFormula As String)
 
@@ -1087,40 +1158,40 @@ Private Sub BuildIncomeForDate( _
     Dim payAmount As Double
     Dim label As String
 
-    For rowNumber = 1 To incomeSources.ListRows.Count
+    For rowNumber = 1 To incomeCount
 
-        person = Trim$(CStr(TableValue( _
-            incomeSources, "Person", rowNumber)))
+        person = Trim$(CStr( _
+            incomeData(rowNumber, incomeColumns(0))))
 
-        employer = Trim$(CStr(TableValue( _
-            incomeSources, "Employer", rowNumber)))
+        employer = Trim$(CStr( _
+            incomeData(rowNumber, incomeColumns(1))))
 
-        displayLabel = Trim$(CStr(TableValue( _
-            incomeSources, "Display Label", rowNumber)))
+        displayLabel = Trim$(CStr( _
+            incomeData(rowNumber, incomeColumns(2))))
 
         If Len(person & employer & displayLabel) > 0 Then
 
-            frequency = Trim$(CStr(TableValue( _
-                incomeSources, "Frequency", rowNumber)))
+            frequency = Trim$(CStr( _
+                incomeData(rowNumber, incomeColumns(3))))
 
-            timingMethod = Trim$(CStr(TableValue( _
-                incomeSources, "Timing Method", rowNumber)))
+            timingMethod = Trim$(CStr( _
+                incomeData(rowNumber, incomeColumns(4))))
 
-            timing1 = Trim$(CStr(TableValue( _
-                incomeSources, "Timing 1", rowNumber)))
+            timing1 = Trim$(CStr( _
+                incomeData(rowNumber, incomeColumns(5))))
 
-            timing2 = Trim$(CStr(TableValue( _
-                incomeSources, "Timing 2", rowNumber)))
+            timing2 = Trim$(CStr( _
+                incomeData(rowNumber, incomeColumns(6))))
 
-            lastPayDate = TableValue( _
-                incomeSources, "Biweekly Anchor Date", rowNumber)
+            lastPayDate = incomeData( _
+                rowNumber, incomeColumns(7))
 
             If IsIncomeDate( _
                 targetDate, frequency, timingMethod, _
                 timing1, timing2, lastPayDate) Then
 
-                payAmount = CDbl(TableValue( _
-                    incomeSources, "Pay Amount", rowNumber))
+                payAmount = CDbl(incomeData( _
+                    rowNumber, incomeColumns(8)))
 
                 label = IncomeDisplayName( _
                     person, employer, displayLabel)
@@ -1698,14 +1769,18 @@ Private Sub MigrateBiweeklyAnchorColumnNames( _
 End Sub
 
 
-Private Sub RefreshCashCastReleaseText( _
+Private Sub RefreshProductReleaseText( _
     ByVal incomeWS As Worksheet, _
     ByVal obligationsWS As Worksheet)
 
     Dim summaryWS As Worksheet
+    Dim ws As Worksheet
 
     Set summaryWS = _
         GetWorksheetOrNothing(ThisWorkbook, "Budget Summary")
+
+    incomeWS.Range("A1").Value = _
+        UCase$(PRODUCT_NAME) & " " & ChrW(&H2014) & " INCOME SETUP"
 
     incomeWS.Range("A2").Value = _
         "Add as many household income sources as needed. " & _
@@ -1713,16 +1788,38 @@ Private Sub RefreshCashCastReleaseText( _
         "Wednesday, Day 1, or 1st Friday. Biweekly income " & _
         "requires a Biweekly Anchor Date."
 
+    obligationsWS.Range("A1").Value = _
+        UCase$(PRODUCT_NAME) & " " & ChrW(&H2014) & " OBLIGATIONS"
+
     obligationsWS.Range("A2").Value = _
-        "Recurring expenses used by CashCast forecasts. " & _
+        "Recurring expenses used by " & PRODUCT_NAME & " forecasts. " & _
         "Bi-weekly items use Biweekly Anchor Date as their " & _
         "14-day anchor."
 
     If Not summaryWS Is Nothing Then
+        summaryWS.Range("A1").Value = UCase$(PRODUCT_NAME)
         summaryWS.Range("A31").Value = "Supported frequencies"
         summaryWS.Range("B31").Value = _
             "Weekly, Biweekly, Semimonthly, and Monthly."
     End If
+
+    ' Refresh branding in existing instructions and previously generated
+    ' forecasts without changing worksheet, table, or macro identifiers.
+    For Each ws In ThisWorkbook.Worksheets
+        ws.UsedRange.Replace _
+            What:="CASHCAST", _
+            Replacement:=UCase$(PRODUCT_NAME), _
+            LookAt:=xlPart, _
+            SearchOrder:=xlByRows, _
+            MatchCase:=True
+
+        ws.UsedRange.Replace _
+            What:="CashCast", _
+            Replacement:=PRODUCT_NAME, _
+            LookAt:=xlPart, _
+            SearchOrder:=xlByRows, _
+            MatchCase:=True
+    Next ws
 
 End Sub
 
@@ -1748,7 +1845,7 @@ Private Sub EnsureValidationInfrastructure()
         ThisWorkbook.Worksheets("Obligations")
 
     MigrateBiweeklyAnchorColumnNames incomeWS, obligationsWS
-    RefreshCashCastReleaseText incomeWS, obligationsWS
+    RefreshProductReleaseText incomeWS, obligationsWS
 
     weekdays = Array( _
         "Sunday", "Monday", "Tuesday", "Wednesday", _
@@ -3020,6 +3117,8 @@ Private Sub ApplyBudgetFormatting( _
         .VerticalAlignment = xlCenter
     End With
 
+    ApplyForecastHeaderLayout ws
+
     With ws.Range("C4:J4,C6:J6")
         .Interior.Color = RGB(217, 234, 247)
         .Font.Color = RGB(23, 54, 93)
@@ -3109,6 +3208,36 @@ Private Sub ApplyBudgetFormatting( _
         End With
 
     End With
+
+End Sub
+
+
+Private Sub RepairAllForecastHeaderLayouts(ByVal wb As Workbook)
+
+    Dim ws As Worksheet
+    Dim forecastTable As ListObject
+
+    For Each ws In wb.Worksheets
+
+        Set forecastTable = GetForecastTableOrNothing(ws)
+
+        If Not forecastTable Is Nothing Then
+            ApplyForecastHeaderLayout ws
+        End If
+
+        Set forecastTable = Nothing
+
+    Next ws
+
+End Sub
+
+
+Private Sub ApplyForecastHeaderLayout(ByVal ws As Worksheet)
+
+    'The I:J metric block is intentionally narrow because those columns also
+    'serve the Day and Marker fields. Reduce only its longest label so the
+    'full text remains visible without widening the forecast table.
+    ws.Range("I5:J5").Font.Size = 10
 
 End Sub
 
@@ -3493,8 +3622,7 @@ Private Sub RestoreApplicationState( _
     ByVal oldAutoFill As Boolean, _
     ByVal oldEnableEvents As Boolean, _
     ByVal oldScreenUpdating As Boolean, _
-    ByVal oldDisplayAlerts As Boolean, _
-    ByVal rebuildCalculation As Boolean)
+    ByVal oldDisplayAlerts As Boolean)
 
     On Error Resume Next
 
@@ -3504,10 +3632,6 @@ Private Sub RestoreApplicationState( _
     Application.DisplayAlerts = oldDisplayAlerts
     Application.EnableEvents = oldEnableEvents
     Application.Calculation = oldCalculation
-
-    If rebuildCalculation Then
-        Application.CalculateFullRebuild
-    End If
 
     Application.ScreenUpdating = oldScreenUpdating
 

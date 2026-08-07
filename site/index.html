@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TheoryCashing — Day-by-day cash-flow forecasting in Excel</title>
+  <meta name="description" content="TheoryCashing is a free, open-source Excel workbook for forecasting personal or household cash flow one day at a time.">
+  <link rel="canonical" href="https://theorycashing.com/">
+  <meta property="og:title" content="TheoryCashing">
+  <meta property="og:description" content="See whether the money will be there when the bill lands.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://theorycashing.com/">
+  <meta property="og:image" content="https://theorycashing.com/assets/budget-summary.png">
+  <meta name="theme-color" content="#17365d">
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="shell nav-wrap">
+      <a class="brand" href="#top" aria-label="TheoryCashing home">
+        <img src="assets/mark.svg" alt="" width="34" height="34">
+        <span>TheoryCashing</span>
+      </a>
+      <nav aria-label="Main navigation">
+        <a href="#how-it-works">How it works</a>
+        <a href="#security">Security</a>
+        <a class="nav-download" href="https://github.com/mjnbrn/TheoryCashing/releases/latest">Download</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top">
+      <div class="shell hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">Day-by-day cash-flow forecasting in Excel</p>
+          <h1>Know whether the money will be there when the bill lands.</h1>
+          <p class="lede">TheoryCashing turns your income schedule, recurring obligations, and current balance into a practical calendar forecast—without connecting to your bank or uploading your finances.</p>
+          <div class="button-row">
+            <a class="button primary" href="https://github.com/mjnbrn/TheoryCashing/releases/latest">Download the latest release</a>
+            <a class="button secondary" href="https://github.com/mjnbrn/TheoryCashing">View the source</a>
+          </div>
+          <ul class="trust-list" aria-label="Product highlights">
+            <li>Free and open source</li>
+            <li>Runs locally in Microsoft Excel</li>
+            <li>No account or bank login</li>
+          </ul>
+        </div>
+
+        <figure class="hero-figure">
+          <div class="window-bar" aria-hidden="true"><span></span><span></span><span></span></div>
+          <img src="assets/budget-summary.png" alt="TheoryCashing Budget Summary showing synthetic income, expenses, and projected annual surplus" width="1175" height="805">
+          <figcaption>Budget Summary using synthetic demonstration data.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="question-strip" aria-label="TheoryCashing purpose">
+      <div class="shell question-grid">
+        <p><span>Most budgets ask</span> “On average, do I make more than I spend?”</p>
+        <p><span>TheoryCashing also asks</span> “Will the money be there on the day I need it?”</p>
+      </div>
+    </section>
+
+    <section class="section" id="how-it-works">
+      <div class="shell">
+        <div class="section-heading">
+          <p class="eyebrow">How it works</p>
+          <h2>From recurring schedules to a daily forecast.</h2>
+          <p>Configure the things that repeat. TheoryCashing handles the calendar math and produces a forecast you can inspect and adjust.</p>
+        </div>
+
+        <div class="steps">
+          <article>
+            <span class="step-number">1</span>
+            <h3>Enter your plan</h3>
+            <p>Add income sources, recurring expenses, timing rules, and a known starting balance.</p>
+          </article>
+          <article>
+            <span class="step-number">2</span>
+            <h3>Generate a year</h3>
+            <p>Create a calendar-year forecast with scheduled inflows, outflows, and a running balance for every day.</p>
+          </article>
+          <article>
+            <span class="step-number">3</span>
+            <h3>Spot the tight days</h3>
+            <p>See low-balance periods and timing mismatches that monthly averages can hide.</p>
+          </article>
+        </div>
+
+        <figure class="forecast-figure">
+          <img src="assets/forecast.png" alt="TheoryCashing annual forecast showing synthetic daily cash-flow entries and summary metrics" width="1094" height="581" loading="lazy">
+          <figcaption>A generated annual forecast using synthetic demonstration data.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section features-section">
+      <div class="shell feature-grid">
+        <div>
+          <p class="eyebrow">Built for real calendars</p>
+          <h2>Averages explain the plan. Dates reveal the pinch points.</h2>
+        </div>
+        <div class="feature-list">
+          <article><h3>Flexible schedules</h3><p>Model weekly, biweekly, semimonthly, monthly, quarterly, and annual activity.</p></article>
+          <article><h3>Multiple income sources</h3><p>Forecast household cash flow across different employers, pay cycles, and timing rules.</p></article>
+          <article><h3>Low-balance visibility</h3><p>Follow the running balance and find the lowest projected point after reconciliation.</p></article>
+          <article><h3>Regenerable forecasts</h3><p>Update the plan as circumstances change, then generate a fresh view of the year.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="security">
+      <div class="shell security-card">
+        <div class="security-icon" aria-hidden="true">✓</div>
+        <div>
+          <p class="eyebrow">Use macros thoughtfully</p>
+          <h2>Your financial plan stays in your workbook.</h2>
+          <p>TheoryCashing runs locally and does not require a cloud account or bank connection. It is an <code>.xlsm</code> workbook and uses VBA macros to generate forecasts.</p>
+          <p>Download it only from the official project, inspect the published VBA source if you wish, and enable macros only when you trust the file. Never use a forecast as a substitute for checking your actual bank balance.</p>
+          <a class="text-link" href="https://github.com/mjnbrn/TheoryCashing/blob/main/src/Module1.bas">Inspect the VBA source <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="download-section" id="download">
+      <div class="shell download-card">
+        <div>
+          <p class="eyebrow">Start forecasting</p>
+          <h2>Download TheoryCashing.</h2>
+          <p>Requires desktop Microsoft Excel with VBA macro support.</p>
+        </div>
+        <div class="button-row">
+          <a class="button light" href="https://github.com/mjnbrn/TheoryCashing/releases/latest">Get the latest release</a>
+          <a class="button ghost" href="https://github.com/mjnbrn/TheoryCashing/blob/main/docs/USER_GUIDE.md">Read the user guide</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="shell footer-grid">
+      <div>
+        <a class="brand footer-brand" href="#top"><img src="assets/mark.svg" alt="" width="30" height="30"><span>TheoryCashing</span></a>
+        <p>Formerly known as CashCast.</p>
+      </div>
+      <p class="disclaimer">TheoryCashing is an informational budgeting tool, not financial, investment, accounting, tax, or legal advice. Forecasts are hypothetical and are not guarantees of available funds or future outcomes. Provided “AS IS” under the MIT License.</p>
+      <div class="footer-links"><a href="https://github.com/mjnbrn/TheoryCashing">GitHub</a><a href="https://github.com/mjnbrn/TheoryCashing/issues">Issues</a><a href="https://github.com/mjnbrn/TheoryCashing/blob/main/LICENSE">License</a></div>
+    </div>
+  </footer>
+</body>
+</html>

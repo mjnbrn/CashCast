@@ -1,0 +1,14 @@
+# Microsoft Office temporary and lock files
+~$*
+
+# Excel backup files
+*.xlk
+
+# Python cache files created by documentation tooling
+__pycache__/
+*.py[cod]
+
+# Common operating-system metadata
+.DS_Store
+Thumbs.db
+Desktop.ini

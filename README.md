@@ -429,3 +429,10 @@ CashCast is provided without any commitment to support, maintain, update, correc
 
 CashCast is released under the **MIT License**. See the `LICENSE` file for the full license terms.
 
+---
+
+## Feedback and Issues
+
+Found a bug, something confusing, or have an idea for CashCast? Please open an issue on GitHub.
+
+Bug reports and feedback are welcome. CashCast is provided without a commitment to ongoing support or maintenance, but useful reports may help improve future releases.

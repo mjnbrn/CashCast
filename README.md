@@ -9,6 +9,7 @@ The goal is simple:
 > **See when money actually comes in, when money actually goes out, and what your projected bank balance will be on any day in the future.**
 
 ---
+![CashCast Budget Summary with synthetic data](images/budget-summary.png)
 
 ## Features
 
@@ -208,6 +209,7 @@ Depending on activity on a particular date, the forecast can show:
 
 When multiple transactions occur on the same date, CashCast consolidates them into that day's forecast calculations.
 
+![CashCast annual forecast with synthetic data](images/forecast.png)
 ---
 
 # Reading the Forecast

@@ -47,6 +47,8 @@ The workbook is distributed as **`CashCast.xlsm`** because its forecast-generati
 **[Download CashCast v1.0.0](https://github.com/mjnbrn/CashCast/releases/latest)**
 
 Requires Microsoft Excel with VBA macro support.
+
+
 ---
 
 # Getting Started

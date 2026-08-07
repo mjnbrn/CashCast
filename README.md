@@ -42,6 +42,8 @@ The workbook is distributed as **`CashCast.xlsm`** because its forecast-generati
 
 > [!IMPORTANT]
 > Excel may block macros in files downloaded from the Internet or received from another person. Only enable macros after confirming that you trust the source of the workbook.
+
+
 ## Download
 
 **[Download CashCast v1.0.0](https://github.com/mjnbrn/CashCast/releases/latest)**
@@ -203,6 +205,7 @@ Generated forecast worksheets are named for their calendar year, such as:
 - `2028`
 
 Each generated forecast is headed **CASHCAST — YYYY FORECAST**.
+
 ![CashCast annual forecast with synthetic data](images/forecast.png)
 
 Each forecast provides a daily view of projected cash flow.

@@ -436,3 +436,11 @@ CashCast is released under the **MIT License**. See the `LICENSE` file for the f
 Found a bug, something confusing, or have an idea for CashCast? Please open an issue on GitHub.
 
 Bug reports and feedback are welcome. CashCast is provided without a commitment to ongoing support or maintenance, but useful reports may help improve future releases.
+
+---
+
+## Development Note
+
+CashCast was developed with assistance from AI tools for coding, debugging, testing, and documentation. The project’s design decisions and released functionality were reviewed and tested by the maintainer.
+
+**Maintainer Note:** I still don't think AI should be used to generate images of Will Smith eating spaghetti, but I can appreciate the niche use cases. Can we get back to AI curing cancer?

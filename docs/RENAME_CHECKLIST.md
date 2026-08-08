@@ -39,20 +39,20 @@ This checklist tracks the product rename from CashCast to TheoryCashing. It inte
 
 - [x] Build the minimal TheoryCashing landing page.
 - [x] Add product description, security notice, disclaimer, source link, and download link.
-- [ ] Configure `theorycashing.com` as the canonical hostname.
-- [ ] Redirect `www.theorycashing.com` to the canonical hostname.
-- [ ] Verify HTTPS.
-- [ ] Test mobile and desktop layouts.
+- [x] Configure `theorycashing.com` as the canonical hostname.
+- [x] Redirect `www.theorycashing.com` to the canonical hostname.
+- [x] Verify HTTPS.
+- [x] Test mobile and desktop layouts.
 
 ## GitHub and release cutover
 
-- [ ] Review the final branch diff.
-- [ ] Commit and push only after explicit authorization.
-- [ ] Merge the rename branch into `main`.
-- [ ] Rename the GitHub repository from `CashCast` to `TheoryCashing`.
-- [ ] Update the local `origin` remote.
+- [x] Review the final branch diff.
+- [x] Commit and push only after explicit authorization.
+- [x] Merge the rename branch into `main`.
+- [x] Rename the GitHub repository from `CashCast` to `TheoryCashing`.
+- [x] Update the local `origin` remote.
 - [ ] Check repository description, topics, social preview, and issue links.
-- [ ] Fix any absolute URLs that cannot use relative paths.
+- [x] Fix any absolute URLs that cannot use relative paths.
 - [ ] Do not reuse the old `CashCast` repository name after the rename.
 - [ ] Tag `v1.1.0`.
 - [ ] Publish `TheoryCashing.xlsm` and `TheoryCashing_User_Guide.pdf`.
